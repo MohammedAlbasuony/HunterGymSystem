@@ -1,0 +1,719 @@
+﻿@using HunterGym.BLL.ViewModels.Dashboard
+@model DashboardVM
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-container">
+    <h1 class="page-title">Dashboard Overview</h1>
+
+    <div class="dashboard-cards">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-content">
+                <h3>New Members This Month</h3>
+                <div class="stat-value">@Model.NewMembersThisMonth</div>
+                <p class="stat-desc">Members joined this month</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Ending This Month</h3>
+                <div class="stat-value">@Model.MembersEndingThisMonth</div>
+                <p class="stat-desc">Subscriptions expiring this month</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-week"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Ending This Week</h3>
+                <div class="stat-value">@Model.MembersEndingThisWeek</div>
+                <p class="stat-desc">Subscriptions expiring this week</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Monthly Revenue</h3>
+                <div class="stat-value">$@Model.RevenueThisMonth.ToString("N0")</div>
+                <p class="stat-desc">Revenue generated this month</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <!-- Chart Section -->
+        <div class="dashboard-chart">
+            <div class="content-card">
+                <div class="card-header-modern">
+                    <h2><i class="fas fa-chart-line"></i> New Members Trend</h2>
+                    <p>Last 6 months growth</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="membersChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Section -->
+        <div class="dashboard-sidebar">
+            <!-- Upcoming Expirations Card -->
+            <div class="content-card">
+                <div class="card-header-modern">
+                    <h2><i class="fas fa-clock"></i> Upcoming Expirations</h2>
+                    <p>Next 7 days</p>
+                </div>
+                <div class="upcoming-list">
+                    @if (Model.UpcomingExpiringSubscriptions.Any())
+                    {
+                        foreach (var member in Model.UpcomingExpiringSubscriptions)
+                        {
+                            <div class="upcoming-item">
+                                <div class="member-info">
+                                    <div class="member-name">@member.Name</div>
+                                    <div class="member-details">
+                                        <span class="subscription-type">@member.SubscriptionType</span>
+                                        <span class="expiry-date">@member.EndDate?.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                </div>
+                                <div class="member-actions">
+                                    <a asp-controller="Member" asp-action="UpdateMember" asp-route-id="@member.Id"
+                                       class="action-btn edit" title="Renew">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <p>No subscriptions expiring soon</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Recently Ended Subscriptions Card -->
+            <div class="content-card">
+                <div class="card-header-modern">
+                    <h2><i class="fas fa-history"></i> Recently Ended</h2>
+                    <p>Subscriptions ended in the past week</p>
+                </div>
+                <div class="upcoming-list">
+                    @if (Model.EndedLastWeekSubscriptions.Any())
+                    {
+                        foreach (var member in Model.EndedLastWeekSubscriptions)
+                        {
+                            <div class="upcoming-item ended-subscription">
+                                <div class="member-info">
+                                    <div class="member-name">@member.Name</div>
+                                    <div class="member-details">
+                                        <span class="subscription-type">@member.SubscriptionType</span>
+                                        <span class="expiry-date ended">Ended: @member.EndDate?.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                </div>
+                                <div class="member-actions">
+                                    <a asp-controller="Member" asp-action="UpdateMember" asp-route-id="@member.Id"
+                                       class="action-btn renew" title="Reactivate">
+                                        <i class="fas fa-redo"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <p>No subscriptions ended recently</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Dashboard Styles - Improved for Responsiveness */
+    :root {
+        --primary: #e63946;
+        --primary-dark: #d90429;
+        --secondary: #1d3557;
+        --accent: #ff9800;
+        --light: #f8f9fa;
+        --dark: #343a40;
+        --success: #4caf50;
+        --danger: #e63946;
+        --gray: #6c757d;
+        --gray-light: #dee2e6;
+        --border-radius: 12px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .dashboard-container {
+        width: 100%;
+        padding: 1rem;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--secondary);
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    /* Stat Cards Grid */
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        border-radius: var(--border-radius);
+        padding: 1.25rem;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: var(--transition);
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .stat-content h3 {
+        font-size: 0.85rem;
+        color: var(--gray);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--secondary);
+        line-height: 1;
+    }
+
+    .stat-desc {
+        font-size: 0.8rem;
+        color: var(--gray);
+        margin-top: 0.5rem;
+    }
+
+    /* Main Content Area */
+    .dashboard-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .card-header-modern {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--gray-light);
+    }
+
+        .card-header-modern h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-header-modern p {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+    .chart-container {
+        padding: 1.25rem;
+        position: relative;
+        height: 300px;
+        flex: 1;
+    }
+
+    /* Upcoming List Styles */
+    .upcoming-list {
+        overflow-y: auto;
+        flex: 1;
+        max-height: 300px;
+    }
+
+    .upcoming-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-light);
+        transition: var(--transition);
+    }
+
+        .upcoming-item:hover {
+            background-color: var(--light);
+        }
+
+        .upcoming-item:last-child {
+            border-bottom: none;
+        }
+
+    .ended-subscription {
+        opacity: 0.8;
+        background-color: #fff9f9;
+    }
+
+        .ended-subscription:hover {
+            background-color: #fff0f0;
+            opacity: 1;
+        }
+
+    .member-info {
+        flex: 1;
+        min-width: 0; /* Allows text truncation */
+    }
+
+    .member-name {
+        font-weight: 600;
+        color: var(--secondary);
+        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .member-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: var(--gray);
+    }
+
+    .subscription-type {
+        background: var(--light);
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.7rem;
+        white-space: nowrap;
+    }
+
+    .expiry-date {
+        color: var(--danger);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .expiry-date.ended {
+            color: #6c757d;
+            font-style: italic;
+        }
+
+    .member-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+        .action-btn.edit {
+            background: var(--accent);
+        }
+
+            .action-btn.edit:hover {
+                background: #e68900;
+                transform: scale(1.1);
+            }
+
+        .action-btn.renew {
+            background: var(--success);
+        }
+
+            .action-btn.renew:hover {
+                background: #3d8b40;
+                transform: scale(1.1);
+            }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--gray);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+
+    /* Animations */
+    .stat-card {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.6s ease-out;
+    }
+
+        .stat-card.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    .dashboard-chart {
+        opacity: 0;
+        transform: translateX(-20px);
+        transition: all 0.8s ease-out;
+    }
+
+        .dashboard-chart.animate-in {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+    .dashboard-sidebar {
+        opacity: 0;
+        transform: translateX(20px);
+        transition: all 0.8s ease-out;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+        .dashboard-sidebar.animate-in {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+    /* ==================== RESPONSIVE STYLES ==================== */
+
+    /* Tablets and larger phones (768px and up) */
+    @@media (min-width: 768px) {
+        .dashboard-container
+
+    {
+        padding: 1.5rem;
+    }
+
+    .page-title {
+        font-size: 2.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+    }
+
+    .dashboard-content {
+        flex-direction: row;
+    }
+
+    .dashboard-chart {
+        flex: 2;
+    }
+
+    .dashboard-sidebar {
+        flex: 1;
+    }
+
+    }
+
+    /* Desktops and larger tablets (1024px and up) */
+    @@media (min-width: 1024px) {
+        .dashboard-container
+
+    {
+        max-width: 1200px;
+        padding: 2rem;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+    }
+
+    }
+
+    /* Large desktops (1200px and up) */
+    @@media (min-width: 1200px) {
+        .dashboard-container
+
+    {
+        max-width: 1400px;
+    }
+
+    }
+
+    /* Small phones (less than 576px) */
+    @@media (max-width: 576px) {
+        .dashboard-container
+
+    {
+        padding: 0.75rem;
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+    }
+
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .stat-icon {
+        margin-bottom: 0.5rem;
+    }
+
+    .member-details {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .upcoming-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .member-actions {
+        align-self: flex-end;
+    }
+
+    .chart-container {
+        height: 250px;
+        padding: 1rem;
+    }
+
+    .card-header-modern {
+        padding: 1rem;
+    }
+
+        .card-header-modern h2 {
+            font-size: 1.2rem;
+        }
+
+    }
+
+    /* Very small phones (less than 400px) */
+    @@media (max-width: 400px) {
+        .stat-content h3
+
+    {
+        font-size: 0.8rem;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .chart-container {
+        height: 200px;
+    }
+
+    }
+
+    /* Touch device improvements */
+    @@media (hover: none) {
+        .stat-card:hover
+
+    {
+        transform: none;
+    }
+
+    .action-btn:hover {
+        transform: none;
+    }
+
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Members Trend Chart
+            const membersCtx = document.getElementById('membersChart').getContext('2d');
+            const membersChart = new Chart(membersCtx, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.MonthlyNewMembers.Keys)),
+                    datasets: [{
+                        label: 'New Members',
+                        data: @Html.Raw(Json.Serialize(Model.MonthlyNewMembers.Values)),
+                        borderColor: '#e63946',
+                        backgroundColor: 'rgba(230, 57, 70, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#e63946',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(29, 53, 87, 0.9)',
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            padding: 12,
+                            cornerRadius: 6
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Add smooth animations to stat cards
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('animate-in');
+            });
+
+            // Handle window resize for chart
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    membersChart.resize();
+                }, 200);
+            });
+        });
+
+        // Animate elements on scroll
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.dashboard-chart, .dashboard-sidebar');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('animate-in');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', animateOnScroll);
+        // Initial check
+        animateOnScroll();
+    </script>
+}

@@ -1,0 +1,317 @@
+﻿@using HunterGym.BLL.ViewModels.MemberVM
+@model GetMemberByIdVM
+
+@{
+    ViewData["Title"] = "Member Details";
+}
+
+<div class="container">
+    <div class="header-section">
+        <h1 class="page-title">Member Details</h1>
+        <p class="page-subtitle">View complete member information</p>
+    </div>
+
+    <div class="content-card">
+        <div class="card-header-modern">
+            <div class="header-content">
+                <h2><i class="fas fa-user"></i> @Model.Name</h2>
+                <p>Member profile and subscription details</p>
+            </div>
+        </div>
+
+        <div class="details-content">
+            <div class="details-grid">
+                <div class="detail-group">
+                    <h3>Personal Information</h3>
+                    <div class="detail-item">
+                        <label>Phone Number</label>
+                        <span>@Model.Phone</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Email Address</label>
+                        <span>@Model.Email</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Join Date</label>
+                        <span>@Model.JoinDate.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>End Date</label>
+                        <span>@(Model.EndDate?.ToString("dd/MM/yyyy") ?? "N/A")</span>
+                    </div>
+                </div>
+
+                <div class="detail-group">
+                    <h3>Membership Details</h3>
+                    <div class="detail-item">
+                        <label>Status</label>
+                        <span class="status-indicator @(Model.IsActive ? "active" : "inactive")">
+                            <span class="status-dot"></span>
+                            @(Model.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Monthly Price</label>
+                        <span class="price-tag">$@Model.Price</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Subscription Type</label>
+                        <span class="subscription-badge">@Model.SubscriptionType</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Added By</label>
+                        <span class="subscription-badge">@Model.AddedBy</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Added At</label>
+                        <span class="subscription-badge">@Model.AddedAt</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Updated By</label>
+                        <span class="subscription-badge">@Model.UpdatedBy</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Updated At</label>
+                        <span class="subscription-badge">@Model.UpdatedAt</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-group">
+                <h3>Notes</h3>
+                <div class="notes-container">
+                    @(string.IsNullOrEmpty(Model.Notes) ? "No notes available" : Model.Notes)
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <a asp-action="UpdateMember" asp-route-id="@Model.Id" class="btn-modern btn-primary">
+                    <i class="fas fa-edit"></i> Edit Member
+                </a>
+                <a asp-action="Index" class="btn-modern btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Modern Styles for Member Details View */
+    :root {
+        --primary: #e63946;
+        --primary-dark: #d90429;
+        --secondary: #1d3557;
+        --accent: #ff9800;
+        --light: #f8f9fa;
+        --dark: #343a40;
+        --success: #4caf50;
+        --danger: #e63946;
+        --gray: #6c757d;
+        --gray-light: #dee2e6;
+        --border-radius: 12px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+    }
+
+    .header-section {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--gray);
+        font-size: 1.1rem;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .card-header-modern {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--gray-light);
+    }
+
+    .header-content h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary);
+        margin-bottom: 0.25rem;
+    }
+
+    .header-content p {
+        color: var(--gray);
+        font-size: 0.9rem;
+    }
+
+    .details-content {
+        padding: 1.5rem;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .detail-group h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--secondary);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--gray-light);
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--gray-light);
+    }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-item label {
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .detail-item span {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .status-indicator.active {
+        background: rgba(76, 175, 80, 0.1);
+        color: var(--success);
+    }
+
+        .status-indicator.active .status-dot {
+            background: var(--success);
+        }
+
+    .status-indicator.inactive {
+        background: rgba(230, 57, 70, 0.1);
+        color: var(--danger);
+    }
+
+        .status-indicator.inactive .status-dot {
+            background: var(--danger);
+        }
+
+    .price-tag {
+        font-weight: 700;
+        color: var(--secondary);
+    }
+
+    .subscription-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        background: var(--light);
+        color: var(--dark);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .notes-container {
+        background: var(--light);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-light);
+        min-height: 100px;
+    }
+
+    .detail-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-start;
+        margin-top: 2rem;
+    }
+
+    .btn-modern {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.3);
+        }
+
+    .btn-secondary {
+        background: var(--light);
+        color: var(--dark);
+        border: 1px solid var(--gray-light);
+    }
+
+        .btn-secondary:hover {
+            background: var(--gray-light);
+        }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+
+        .detail-actions {
+            flex-direction: column;
+        }
+
+        .btn-modern {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>

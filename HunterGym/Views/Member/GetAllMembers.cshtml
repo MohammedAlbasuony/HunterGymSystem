@@ -1,0 +1,1083 @@
+﻿@using HunterGym.BLL.ViewModels.MemberVM
+@model IEnumerable<GetAllMemberVM>
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+<div class="container">
+    <div class="header-section">
+        <h1 class="page-title">Members Management</h1>
+    </div>
+
+   
+
+    <div class="content-card">
+        <div class="card-header-modern">
+            <div class="header-content">
+                <h2><i class="fas fa-list"></i> Members List</h2>
+                <p>Manage all your gym members in one place</p>
+            </div>
+            <a asp-action="AddMember" class="btn-modern btn-primary">
+                <i class="fas fa-plus"></i> Add Member
+            </a>
+        </div>
+
+        <!-- Search and Filter Controls -->
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search members...">
+            </div>
+
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select id="status-filter" class="modern-select">
+                        <option value="all">All Statuses</option>
+                        <option value="active">Active Only</option>
+                        <option value="inactive">Inactive Only</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Subscription</label>
+                    <select id="subscription-filter" class="modern-select">
+                        <option value="all">All Subscriptions</option>
+                        @foreach (var subType in Model.Select(m => m.SubscriptionType).Distinct())
+                        {
+                            <option value="@subType">@subType</option>
+                        }
+                    </select>
+                </div>
+
+                <button id="reset-filters" class="btn-modern btn-secondary">
+                    <i class="fas fa-refresh"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="members-table" class="modern-table">
+                <thead>
+                    <tr>
+                        <th data-sort="name" class="sortable">
+                            <span>Name</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        @* <th data-sort="phone" class="sortable hide-on-mobile">
+                            <span>Phone</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        <th data-sort="email" class="sortable hide-on-mobile">
+                            <span>Email</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th> *@
+                        <th data-sort="status" class="sortable">
+                            <span>Status</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        <th data-sort="price" class="sortable hide-on-mobile">
+                            <span>Price</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        <th data-sort="subscription" class="sortable hide-on-mobile">
+                            <span>Subscription</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        <th data-sort="joinDate" class="sortable">
+                            <span>Join Date</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        <th data-sort="endDate" class="sortable">
+                            <span>End Date</span>
+                            <i class="sort-icon fas fa-sort"></i>
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="members-tbody">
+                    @foreach (var member in Model)
+                    {
+                        <tr data-status="@(member.IsActive ? "active" : "inactive")"
+                            data-subscription="@member.SubscriptionType"
+                            data-joindate="@member.JoinDate.ToString("dd/MM")"
+                            data-enddate="@(member.EndDate?.ToString("dd/MM") ?? "")">
+                            <td data-label="Name">
+                                <div class="member-info">
+                                    <div class="member-name">@member.Name</div>
+                                </div>
+                            </td>
+                            @* <td data-label="Phone" class="hide-on-mobile">@member.Phone</td>
+                            <td data-label="Email" class="hide-on-mobile">@member.Email</td> *@
+                            <td data-label="Status">
+                                <span class="status-indicator @(member.IsActive ? "active" : "inactive")">
+                                    <span class="status-dot"></span>
+                                    @(member.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td data-label="Price" data-value="@member.Price" class="hide-on-mobile">
+                                <span class="price-tag">$@member.Price</span>
+                            </td>
+                            <td data-label="Subscription" class="hide-on-mobile">
+                                <span class="subscription-badge">@member.SubscriptionType</span>
+                            </td>
+                            <td data-label="Join Date">
+                                <span class="date-display">@member.JoinDate.ToString("dd/MM")</span>
+                            </td>
+                            <td data-label="End Date">
+                                <span class="date-display">@member.EndDate?.ToString("dd/MM")</span>
+                            </td>
+                            <td data-label="Actions">
+                                <div class="action-menu">
+                                    <a asp-action="GetMemberById" asp-route-id="@member.Id" class="action-btn view" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="UpdateMember" asp-route-id="@member.Id" class="action-btn edit" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form asp-action="DeleteMember" asp-route-id="@member.Id" method="post" class="delete-form">
+                                        <button type="button" class="action-btn delete" title="Delete" data-id="@member.Id">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-modern">
+            <div class="pagination-info">
+                Showing <span id="items-shown">0</span> of <span id="total-items">@Model.Count()</span> members
+            </div>
+
+            <div class="pagination-controls">
+                <button id="prev-page" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div id="page-numbers" class="page-numbers"></div>
+                <button id="next-page" class="pagination-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="items-per-page">
+                <select id="items-per-page" class="modern-select">
+                    <option value="5">5 per page</option>
+                    <option value="10" selected>10 per page</option>
+                    <option value="20">20 per page</option>
+                    <option value="50">50 per page</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* Modern Styles */
+        :root {
+            --primary: #e63946;
+            --primary-dark: #d90429;
+            --secondary: #1d3557;
+            --accent: #ff9800;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #4caf50;
+            --danger: #e63946;
+            --gray: #6c757d;
+            --gray-light: #dee2e6;
+            --border-radius: 12px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .modern-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .stat-content h3 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            line-height: 1;
+        }
+
+        .stat-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header-modern {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .header-content h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .header-content p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .btn-modern {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(230, 57, 70, 0.3);
+            }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 1px solid var(--gray-light);
+        }
+
+            .btn-secondary:hover {
+                background: var(--gray-light);
+            }
+
+        .filter-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+            .search-box i {
+                position: absolute;
+                left: 1rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--gray);
+            }
+
+            .search-box input {
+                width: 100%;
+                padding: 0.75rem 1rem 0.75rem 3rem;
+                border: 1px solid var(--gray-light);
+                border-radius: var(--border-radius);
+                font-size: 1rem;
+                transition: var(--transition);
+            }
+
+                .search-box input:focus {
+                    outline: none;
+                    border-color: var(--primary);
+                    box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+                }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+            .filter-group label {
+                display: block;
+                margin-bottom: 0.5rem;
+                font-weight: 600;
+                color: var(--secondary);
+                font-size: 0.9rem;
+            }
+
+        .modern-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+            .modern-select:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .modern-table th {
+                padding: 1rem;
+                text-align: left;
+                font-weight: 600;
+                color: var(--secondary);
+                background: var(--light);
+                position: sticky;
+                top: 0;
+            }
+
+            .modern-table td {
+                padding: 1rem;
+                border-bottom: 1px solid var(--gray-light);
+            }
+
+            .modern-table tr:hover {
+                background: #f8f9fa;
+            }
+
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+            .sortable:hover {
+                background: #e9ecef;
+            }
+
+        .sort-icon {
+            margin-left: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .member-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-indicator.active {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+        }
+
+            .status-indicator.active .status-dot {
+                background: var(--success);
+            }
+
+        .status-indicator.inactive {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--danger);
+        }
+
+            .status-indicator.inactive .status-dot {
+                background: var(--danger);
+            }
+
+        .price-tag {
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .subscription-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            background: var(--light);
+            color: var(--dark);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .date-display {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .action-menu {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+            text-decoration: none;
+        }
+
+            .action-btn.view {
+                background: var(--secondary);
+            }
+
+            .action-btn.edit {
+                background: var(--accent);
+            }
+
+            .action-btn.delete {
+                background: var(--danger);
+            }
+
+            .action-btn:hover {
+                transform: scale(1.1);
+            }
+
+        .pagination-modern {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-top: 1px solid var(--gray-light);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .pagination-info {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pagination-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-light);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+            .pagination-btn:hover:not(:disabled) {
+                border-color: var(--primary);
+                color: var(--primary);
+            }
+
+            .pagination-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        .page-numbers {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+            .page-numbers button {
+                min-width: 40px;
+                height: 40px;
+                border-radius: 8px;
+                border: 1px solid var(--gray-light);
+                background: white;
+                cursor: pointer;
+                transition: var(--transition);
+            }
+
+                .page-numbers button:hover {
+                    border-color: var(--primary);
+                    color: var(--primary);
+                }
+
+                .page-numbers button.btn-signup {
+                    background: var(--primary);
+                    color: white;
+                    border-color: var(--primary);
+                }
+
+        /* Mobile responsiveness */
+        @@media (max-width: 768px) {
+            .hide-on-mobile {
+                display: none;
+            }
+
+            .card-header-modern {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .pagination-modern {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .pagination-controls {
+                justify-content: center;
+            }
+
+            .modern-table {
+                display: block;
+            }
+
+                .modern-table thead {
+                    display: none;
+                }
+
+                .modern-table tr {
+                    display: block;
+                    margin-bottom: 1rem;
+                    border: 1px solid var(--gray-light);
+                    border-radius: var(--border-radius);
+                    padding: 1rem;
+                }
+
+                .modern-table td {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 0.75rem;
+                    border-bottom: 1px solid var(--gray-light);
+                }
+
+                    .modern-table td:last-child {
+                        border-bottom: none;
+                    }
+
+                    .modern-table td::before {
+                        content: attr(data-label);
+                        font-weight: 600;
+                        color: var(--secondary);
+                        margin-right: 1rem;
+                    }
+
+            .action-menu {
+                justify-content: flex-end;
+                flex: 1;
+            }
+        }
+    </style>
+
+    <script>
+        // JavaScript remains the same as previous implementation
+        // Initialize members data
+        const allMembers = @Html.Raw(Json.Serialize(Model));
+        let filteredMembers = [...allMembers];
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let sortColumn = 'name';
+        let sortDirection = 'asc';
+
+        // DOM elements
+        const searchInput = document.getElementById('search-input');
+        const statusFilter = document.getElementById('status-filter');
+        const subscriptionFilter = document.getElementById('subscription-filter');
+        const resetFiltersBtn = document.getElementById('reset-filters');
+        const membersTbody = document.getElementById('members-tbody');
+        const itemsPerPageSelect = document.getElementById('items-per-page');
+        const prevPageBtn = document.getElementById('prev-page');
+        const nextPageBtn = document.getElementById('next-page');
+        const pageNumbersContainer = document.getElementById('page-numbers');
+        const itemsShownSpan = document.getElementById('items-shown');
+        const totalItemsSpan = document.getElementById('total-items');
+        const totalMembersSpan = document.getElementById('total-members');
+        const activeMembersSpan = document.getElementById('active-members');
+        const monthlyRevenueSpan = document.getElementById('monthly-revenue');
+        const sortHeaders = document.querySelectorAll('th[data-sort]');
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFilters();
+            applyFilters();
+            setupEventListeners();
+        });
+
+        function initializeFilters() {
+            const subscriptionTypes = [...new Set(allMembers.map(m => m.subscriptionType))];
+            const subscriptionFilter = document.getElementById('subscription-filter');
+
+            while (subscriptionFilter.options.length > 1) {
+                subscriptionFilter.remove(1);
+            }
+
+            subscriptionTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                subscriptionFilter.appendChild(option);
+            });
+        }
+
+        function setupEventListeners() {
+            searchInput.addEventListener('input', debounce(applyFilters, 300));
+            statusFilter.addEventListener('change', applyFilters);
+            subscriptionFilter.addEventListener('change', applyFilters);
+            resetFiltersBtn.addEventListener('click', resetFilters);
+
+            itemsPerPageSelect.addEventListener('change', function() {
+                itemsPerPage = parseInt(this.value);
+                currentPage = 1;
+                applyFilters();
+            });
+
+            prevPageBtn.addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            });
+
+            nextPageBtn.addEventListener('click', function() {
+                const totalPages = Math.ceil(filteredMembers.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderTable();
+                }
+            });
+
+            sortHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const column = this.getAttribute('data-sort');
+
+                    if (sortColumn === column) {
+                        // Toggle direction if same column
+                        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        // New column, default to ascending
+                        sortColumn = column;
+                        sortDirection = 'asc';
+                    }
+
+                    // Update sort indicators
+                    sortHeaders.forEach(h => {
+                        h.querySelector('.sort-icon').className = 'sort-icon fas fa-sort';
+                    });
+
+                    this.querySelector('.sort-icon').className =
+                        `sort-icon fas fa-sort-${sortDirection === 'asc' ? 'up' : 'down'}`;
+
+                    applyFilters();
+                });
+            });
+        }
+
+        function applyFilters() {
+            // Get filter values
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusValue = statusFilter.value;
+            const subscriptionValue = subscriptionFilter.value;
+
+            // Apply filters
+            filteredMembers = allMembers.filter(member => {
+                // Search filter - now includes dates in DD/MM format
+                const joinDateDM = formatDateToDM(member.joinDate);
+                const endDateDM = member.endDate ? formatDateToDM(member.endDate) : "";
+
+                const matchesSearch = searchTerm === '' ||
+                    member.name.toLowerCase().includes(searchTerm) ||
+                    member.email.toLowerCase().includes(searchTerm) ||
+                    member.phone.toLowerCase().includes(searchTerm) ||
+                    member.subscriptionType.toLowerCase().includes(searchTerm) ||
+                    joinDateDM.includes(searchTerm) ||
+                    endDateDM.includes(searchTerm);
+
+                // Status filter
+                const matchesStatus = statusValue === 'all' ||
+                    (statusValue === 'active' && member.isActive) ||
+                    (statusValue === 'inactive' && !member.isActive);
+
+                // Subscription filter
+                const matchesSubscription = subscriptionValue === 'all' ||
+                    member.subscriptionType === subscriptionValue;
+
+                return matchesSearch && matchesStatus && matchesSubscription;
+            });
+
+            // Sort the filtered results
+            sortMembers();
+
+            // Update summary cards
+            updateSummaryCards();
+
+            // Reset to first page
+            currentPage = 1;
+
+            // Render the table
+            renderTable();
+        }
+
+        function formatDateToDM(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            return `${day}/${month}`;
+        }
+
+        function sortMembers() {
+            filteredMembers.sort((a, b) => {
+                let valueA, valueB;
+
+                switch(sortColumn) {
+                    case 'name':
+                        valueA = a.name.toLowerCase();
+                        valueB = b.name.toLowerCase();
+                        break;
+                    case 'email':
+                        valueA = a.email.toLowerCase();
+                        valueB = b.email.toLowerCase();
+                        break;
+                    case 'phone':
+                        valueA = a.phone.toLowerCase();
+                        valueB = b.phone.toLowerCase();
+                        break;
+                    case 'status':
+                        valueA = a.isActive ? 1 : 0;
+                        valueB = b.isActive ? 1 : 0;
+                        break;
+                    case 'price':
+                        valueA = a.price;
+                        valueB = b.price;
+                        break;
+                    case 'subscription':
+                        valueA = a.subscriptionType.toLowerCase();
+                        valueB = b.subscriptionType.toLowerCase();
+                        break;
+                    case 'joinDate':
+                        valueA = new Date(a.joinDate);
+                        valueB = new Date(b.joinDate);
+                        break;
+                    case 'endDate':
+                        valueA = a.endDate ? new Date(a.endDate) : new Date(0);
+                        valueB = b.endDate ? new Date(b.endDate) : new Date(0);
+                        break;
+                    default:
+                        valueA = a.name.toLowerCase();
+                        valueB = b.name.toLowerCase();
+                }
+
+                if (valueA < valueB) return sortDirection === 'asc' ? -1 : 1;
+                if (valueA > valueB) return sortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        function renderTable() {
+            // Calculate pagination values
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, filteredMembers.length);
+            const pageMembers = filteredMembers.slice(startIndex, endIndex);
+
+            // Clear the table body
+            membersTbody.innerHTML = '';
+
+            // Add rows for current page
+            pageMembers.forEach(member => {
+                const row = document.createElement('tr');
+                row.setAttribute('data-status', member.isActive ? 'active' : 'inactive');
+                row.setAttribute('data-subscription', member.subscriptionType);
+                row.setAttribute('data-joindate', formatDateToDM(member.joinDate));
+                row.setAttribute('data-enddate', member.endDate ? formatDateToDM(member.endDate) : '');
+
+                const joinDateDM = formatDateToDM(member.joinDate);
+                const endDateDM = member.endDate ? formatDateToDM(member.endDate) : 'N/A';
+                const initials = member.name.split(' ').map(n => n[0]).join('').toUpperCase();
+
+                row.innerHTML = `
+                    <td data-label="Name">
+                        <div class="member-info">
+                            <div class="member-avatar">${initials}</div>
+                            <div class="member-name">${member.name}</div>
+                        </div>
+                    </td>
+                    <td data-label="Phone" class="hide-on-mobile">${member.phone}</td>
+                    <td data-label="Email" class="hide-on-mobile">${member.email}</td>
+                    <td data-label="Status">
+                        <span class="status-indicator ${member.isActive ? 'active' : 'inactive'}">
+                            <span class="status-dot"></span>
+                            ${member.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td data-label="Price" data-value="${member.price}" class="hide-on-mobile">
+                        <span class="price-tag">$${member.price}</span>
+                    </td>
+                    <td data-label="Subscription" class="hide-on-mobile">
+                        <span class="subscription-badge">${member.subscriptionType}</span>
+                    </td>
+                    <td data-label="Join Date">
+                        <span class="date-display">${joinDateDM}</span>
+                    </td>
+                    <td data-label="End Date">
+                        <span class="date-display">${endDateDM}</span>
+                    </td>
+                    <td data-label="Actions">
+                        <div class="action-menu">
+                            <a href="/Member/GetMemberById/${member.id}" class="action-btn view" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="/Member/UpdateMember/${member.id}" class="action-btn edit" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="/Member/DeleteMember/${member.id}" method="post" class="delete-form">
+                                <button type="button" class="action-btn delete" title="Delete" data-id="${member.id}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                `;
+
+                // Add delete event listener to the new button
+                const deleteBtn = row.querySelector('.delete-form button');
+                deleteBtn.addEventListener('click', function() {
+                    const memberId = this.getAttribute('data-id');
+                    confirmDelete(memberId, this.closest('form'));
+                });
+
+                membersTbody.appendChild(row);
+            });
+
+            // Update pagination controls
+            updatePaginationControls();
+
+            // Update items shown text
+            itemsShownSpan.textContent = `${startIndex + 1}-${endIndex}`;
+            totalItemsSpan.textContent = filteredMembers.length;
+        }
+
+        function updatePaginationControls() {
+            const totalPages = Math.ceil(filteredMembers.length / itemsPerPage);
+
+            // Update previous/next buttons
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+
+            // Update page numbers
+            pageNumbersContainer.innerHTML = '';
+
+            // Show at most 5 page numbers
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `btn ${i === currentPage ? 'btn-signup' : 'btn-login'}`;
+                pageBtn.textContent = i;
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    renderTable();
+                });
+                pageNumbersContainer.appendChild(pageBtn);
+            }
+        }
+
+        function updateSummaryCards() {
+            // Update the summary cards with filtered data
+            totalMembersSpan.textContent = filteredMembers.length;
+            activeMembersSpan.textContent = filteredMembers.filter(m => m.isActive).length;
+
+            const revenue = filteredMembers
+                .filter(m => m.isActive)
+                .reduce((sum, member) => sum + member.price, 0);
+
+            monthlyRevenueSpan.textContent = `$${revenue.toLocaleString()}`;
+        }
+
+        function resetFilters() {
+            searchInput.value = '';
+            statusFilter.value = 'all';
+            subscriptionFilter.value = 'all';
+            sortColumn = 'name';
+            sortDirection = 'asc';
+
+            // Reset sort indicators
+            sortHeaders.forEach(header => {
+                header.querySelector('.sort-icon').className = 'sort-icon fas fa-sort';
+            });
+
+            applyFilters();
+        }
+
+        function confirmDelete(memberId, form) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e63946',
+                cancelButtonColor: '#1d3557',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+
+        // Utility function to debounce rapid events
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // SweetAlert success message
+        @if (TempData["Success"] != null)
+        {
+                <text>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: '@TempData["Success"]'
+                });
+                </text>
+        }
+    </script>
+}

@@ -1,0 +1,380 @@
+﻿@using HunterGym.BLL.ViewModels.MemberVM
+@using HunterGym.DAL.Entities
+@model UpdateMemberVM
+
+@{
+    ViewData["Title"] = "Update Member";
+}
+
+<div class="container">
+    <div class="header-section">
+        <h1 class="page-title">Edit Member</h1>
+        <p class="page-subtitle">Update member information</p>
+    </div>
+
+    <div class="content-card">
+        <div class="card-header-modern">
+            <div class="header-content">
+                <h2><i class="fas fa-user-edit"></i> Update Member Information</h2>
+                <p>Modify the details below to update this member</p>
+            </div>
+        </div>
+
+        <form asp-action="UpdateMember" method="post" class="modern-form">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-columns">
+                <div class="form-column">
+                    <div class="form-group-modern">
+                        <label asp-for="Name">Full Name</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-user"></i>
+                            <input asp-for="Name" class="modern-input" placeholder="Enter member's full name" />
+                        </div>
+                        <span asp-validation-for="Name" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label asp-for="Phone">Phone Number</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-phone"></i>
+                            <input asp-for="Phone" class="modern-input" placeholder="Enter phone number" />
+                        </div>
+                        <span asp-validation-for="Phone" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label asp-for="Email">Email Address</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-envelope"></i>
+                            <input asp-for="Email" class="modern-input" placeholder="Enter email address" />
+                        </div>
+                        <span asp-validation-for="Email" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label asp-for="SubscriptionType">Subscription Type</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-id-card"></i>
+                            <select asp-for="SubscriptionType" asp-items="Html.GetEnumSelectList<Member.SubscriptionTypeEnum>()" class="modern-select">
+                                <option value="">Select subscription type</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label asp-for="Price">Monthly Price ($)</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input asp-for="Price" class="modern-input" placeholder="0.00" />
+                        </div>
+                        <span asp-validation-for="Price" class="validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-group-modern">
+                        <label asp-for="JoinDate">Join Date</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-calendar-plus"></i>
+                            <input asp-for="JoinDate" type="date" class="modern-input" />
+                        </div>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label asp-for="EndDate">End Date</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-calendar-minus"></i>
+                            <input asp-for="EndDate" type="date" class="modern-input" />
+                        </div>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label class="checkbox-modern">
+                            <input asp-for="IsActive" type="checkbox" />
+                            <span class="checkmark"></span>
+                            Active Member
+                        </label>
+                        <span asp-validation-for="IsActive" class="validation-error"></span>
+                    </div>
+
+                    <div class="form-group-modern">
+                        <label asp-for="Notes">Notes</label>
+                        <div class="input-with-icon-modern">
+                            <i class="fas fa-sticky-note"></i>
+                            <textarea asp-for="Notes" class="modern-textarea" rows="4" placeholder="Additional notes about this member"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions-modern">
+                <button type="submit" class="btn-modern btn-primary">
+                    <i class="fas fa-save"></i> Update Member
+                </button>
+                <a asp-action="Index" class="btn-modern btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Modern Styles for Update Member View */
+    :root {
+        --primary: #e63946;
+        --primary-dark: #d90429;
+        --secondary: #1d3557;
+        --accent: #ff9800;
+        --light: #f8f9fa;
+        --dark: #343a40;
+        --success: #4caf50;
+        --danger: #e63946;
+        --gray: #6c757d;
+        --gray-light: #dee2e6;
+        --border-radius: 12px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+    }
+
+    .header-section {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--gray);
+        font-size: 1.1rem;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .card-header-modern {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--gray-light);
+    }
+
+    .header-content h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary);
+        margin-bottom: 0.25rem;
+    }
+
+    .header-content p {
+        color: var(--gray);
+        font-size: 0.9rem;
+    }
+
+    .modern-form {
+        padding: 1.5rem;
+    }
+
+    .form-columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-group-modern {
+        margin-bottom: 1.5rem;
+    }
+
+        .form-group-modern label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+    .input-with-icon-modern {
+        position: relative;
+    }
+
+        .input-with-icon-modern i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            z-index: 2;
+        }
+
+    .modern-input,
+    .modern-select,
+    .modern-textarea {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: var(--transition);
+        background: white;
+    }
+
+        .modern-input:focus,
+        .modern-select:focus,
+        .modern-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+        }
+
+    .modern-textarea {
+        resize: vertical;
+        min-height: 120px;
+        padding-top: 0.75rem;
+    }
+
+    .modern-select {
+        cursor: pointer;
+    }
+
+    .checkbox-modern {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--secondary);
+    }
+
+        .checkbox-modern input {
+            display: none;
+        }
+
+        .checkbox-modern .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-light);
+            border-radius: 4px;
+            display: inline-block;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .checkbox-modern:hover .checkmark {
+            border-color: var(--primary);
+        }
+
+        .checkbox-modern input:checked + .checkmark {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+            .checkbox-modern input:checked + .checkmark::after {
+                content: "";
+                position: absolute;
+                left: 6px;
+                top: 2px;
+                width: 5px;
+                height: 10px;
+                border: solid white;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
+            }
+
+    .validation-error {
+        color: var(--danger);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .form-actions-modern {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        border-top: 1px solid var(--gray-light);
+        padding-top: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .btn-modern {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.3);
+        }
+
+    .btn-secondary {
+        background: var(--light);
+        color: var(--dark);
+        border: 1px solid var(--gray-light);
+    }
+
+        .btn-secondary:hover {
+            background: var(--gray-light);
+        }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .form-columns {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions-modern {
+            flex-direction: column;
+        }
+
+        .btn-modern {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Set today as default for Join Date if empty
+        document.addEventListener('DOMContentLoaded', function() {
+            const joinDateInput = document.getElementById('JoinDate');
+            if (!joinDateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                joinDateInput.value = today;
+            }
+
+            // Add price formatting
+            const priceInput = document.getElementById('Price');
+            if (priceInput) {
+                priceInput.addEventListener('blur', function() {
+                    if (this.value) {
+                        this.value = parseFloat(this.value).toFixed(2);
+                    }
+                });
+            }
+        });
+    </script>
+}

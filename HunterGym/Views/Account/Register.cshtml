@@ -1,0 +1,276 @@
+﻿@model HunterGym.BLL.ViewModels.AuthVM.RegisterVM
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container">
+    <div class="header-section">
+        <h1 class="page-title">Create Account</h1>
+        <p class="page-subtitle">Join our gym management system</p>
+    </div>
+
+    <div class="content-card">
+        <div class="card-header-modern">
+            <div class="header-content">
+                <h2><i class="fas fa-user-plus"></i> Owner Registration</h2>
+                <p>Create your owner account to manage your gym</p>
+            </div>
+        </div>
+
+        <form asp-action="Register" method="post" class="modern-form">
+            <div asp-validation-summary="ModelOnly" class="validation-error"></div>
+
+            <div class="form-group-modern">
+                <label asp-for="UserName">Username</label>
+                <div class="input-with-icon-modern">
+                    <i class="fas fa-user"></i>
+                    <input asp-for="UserName" class="modern-input" placeholder="Choose a username" />
+                </div>
+                <span asp-validation-for="UserName" class="validation-error"></span>
+            </div>
+
+            <div class="form-group-modern">
+                <label asp-for="Email">Email Address</label>
+                <div class="input-with-icon-modern">
+                    <i class="fas fa-envelope"></i>
+                    <input asp-for="Email" class="modern-input" placeholder="Enter your email address" />
+                </div>
+                <span asp-validation-for="Email" class="validation-error"></span>
+            </div>
+
+            <div class="form-group-modern">
+                <label asp-for="Phone">Phone Number</label>
+                <div class="input-with-icon-modern">
+                    <i class="fas fa-phone"></i>
+                    <input asp-for="Phone" class="modern-input" placeholder="Enter your phone number" />
+                </div>
+                <span asp-validation-for="Phone" class="validation-error"></span>
+            </div>
+
+            <div class="form-group-modern">
+                <label asp-for="Password">Password</label>
+                <div class="input-with-icon-modern">
+                    <i class="fas fa-lock"></i>
+                    <input asp-for="Password" type="password" class="modern-input" placeholder="Create a password" />
+                </div>
+                <span asp-validation-for="Password" class="validation-error"></span>
+            </div>
+
+            <div class="form-group-modern">
+                <label asp-for="ConfirmPassword">Confirm Password</label>
+                <div class="input-with-icon-modern">
+                    <i class="fas fa-lock"></i>
+                    <input asp-for="ConfirmPassword" type="password" class="modern-input" placeholder="Confirm your password" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="validation-error"></span>
+            </div>
+
+            <div class="form-actions-modern">
+                <button type="submit" class="btn-modern btn-primary">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+                <a asp-action="Login" class="btn-modern btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i> Back to Login
+                </a>
+            </div>
+
+            <div class="form-footer">
+                <p>Already have an account? <a asp-action="Login">Sign in here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Modern Styles for Register View */
+    :root {
+        --primary: #e63946;
+        --primary-dark: #d90429;
+        --secondary: #1d3557;
+        --accent: #ff9800;
+        --light: #f8f9fa;
+        --dark: #343a40;
+        --success: #4caf50;
+        --danger: #e63946;
+        --gray: #6c757d;
+        --gray-light: #dee2e6;
+        --border-radius: 12px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+    }
+
+    .header-section {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--gray);
+        font-size: 1.1rem;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .card-header-modern {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--gray-light);
+        text-align: center;
+    }
+
+    .header-content h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary);
+        margin-bottom: 0.25rem;
+    }
+
+    .header-content p {
+        color: var(--gray);
+        font-size: 0.9rem;
+    }
+
+    .modern-form {
+        padding: 1.5rem;
+    }
+
+    .form-group-modern {
+        margin-bottom: 1.5rem;
+    }
+
+        .form-group-modern label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+    .input-with-icon-modern {
+        position: relative;
+    }
+
+        .input-with-icon-modern i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            z-index: 2;
+        }
+
+    .modern-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: var(--transition);
+        background: white;
+    }
+
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+        }
+
+    .validation-error {
+        color: var(--danger);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .form-actions-modern {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin: 2rem 0 1rem;
+    }
+
+    .btn-modern {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.3);
+        }
+
+    .btn-secondary {
+        background: var(--light);
+        color: var(--dark);
+        border: 1px solid var(--gray-light);
+    }
+
+        .btn-secondary:hover {
+            background: var(--gray-light);
+        }
+
+    .form-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--gray-light);
+        color: var(--gray);
+    }
+
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .form-footer a:hover {
+                text-decoration: underline;
+            }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .form-actions-modern {
+            flex-direction: column;
+        }
+
+        .btn-modern {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .content-card {
+            margin: 0 1rem;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
